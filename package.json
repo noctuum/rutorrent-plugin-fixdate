@@ -1,0 +1,25 @@
+{
+	"name": "rutorrent-plugin-fixdate",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Development tooling for the fixdate ruTorrent plugin. Nothing here ships — the plugin is the fixdate/ folder, copied into ruTorrent as it is.",
+	"license": "MIT",
+	"scripts": {
+		"test:js": "node --test",
+		"test:php": "php tests/php/run.php",
+		"test": "npm run test:js && npm run test:php",
+		"lint:js": "eslint .",
+		"lint:php": "find fixdate -name '*.php' -print0 2>/dev/null | xargs -0 -r -n1 php -l",
+		"lint:invariants": "! (find fixdate -name '*.php' -print0 2>/dev/null | xargs -0 -r -n1 php -w | grep -q save_full_session)",
+		"lint": "npm run lint:js && npm run lint:php && npm run lint:invariants",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"check": "npm run format:check && npm run lint && npm test"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.9.1",
+		"globals": "^17.11.0",
+		"prettier": "^3.9.6"
+	}
+}

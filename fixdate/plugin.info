@@ -1,0 +1,6 @@
+plugin.description: Restores missing 'Added On' and 'Created On' dates from the torrent context menu.
+plugin.author: noctuum
+plugin.version: 0.1
+plugin.runlevel: 11.5
+rtorrent.version: 0.9.0
+plugin.help: https://github.com/noctuum/rutorrent-plugin-fixdate
