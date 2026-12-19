@@ -1,6 +1,6 @@
 {
 	"name": "rutorrent-plugin-fixdate",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"private": true,
 	"description": "Development tooling for the fixdate ruTorrent plugin. Nothing here ships — the plugin is the fixdate/ folder, copied into ruTorrent as it is.",
 	"license": "MIT",
