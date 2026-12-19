@@ -1,47 +1,45 @@
 # fixdate
 
-A ruTorrent plugin that restores missing **Added On** and **Created On** dates from the torrent context menu.
+fixdate restores missing **Added On** and **Created On** dates in ruTorrent, from the torrent context menu.
 
-A torrent can end up with either of these dates missing for a number of reasons. This plugin fills them back in.
+## How it works
 
-## What it does
+- **Added On** takes the modification time of the torrent's file in rTorrent's session directory, the time rTorrent first wrote that file. The value is real, and the column sorts and filters on it as on any other.
+- **Created On** has no setter in rTorrent, and the real creation date of somebody else's torrent is unknown. The plugin shows a reconstructed date with a `~` prefix and a tooltip that names its source.
 
-- **Added On** is restored from the modification time of the torrent's file in rTorrent's session directory — the moment rTorrent first wrote it. This is a real value, and the column, its sorting and its filters work with it as with any other.
-- **Created On** cannot be restored for real: rTorrent exposes no setter for it, and the true creation date of somebody else's torrent is not knowable. The plugin shows a reconstructed date, marked with a `~` and carrying a tooltip that names where the value came from.
+## Menu
 
-## What it never does
+**Fix dates** in the torrent context menu holds four entries:
 
-- It never writes to the filesystem, and never modifies `.torrent` files or metadata.
-- It never overwrites a date that is already present.
-- It never requires an rTorrent restart, and never re-adds a torrent.
-- Everything it wrote is removed again by **Clear restored dates**.
+- **Restore automatically** fills the missing dates of every selected torrent from its session file.
+- **Restore added date...** and **Restore created date...** open a dialog for one torrent with candidate dates: session file, start and finish times, data files, or a typed date.
+- **Clear restored dates** removes everything the plugin wrote.
+
+## What it changes
+
+- The plugin writes only two rTorrent custom fields: `addtime`, shared with `seedingtime`, and `fixdate`.
+- `.torrent` files stay untouched.
+- Dates that are already set stay as they are.
+- rTorrent keeps running, and no torrent is re-added.
 
 ## Install
 
-Copy the `fixdate` folder into `ruTorrent/plugins/`, then reload the web UI.
+Copy the `fixdate` folder into `ruTorrent/plugins/` and reload the web UI with Ctrl+Shift+R. ruTorrent caches plugin files against its own version, so a plain reload keeps the old code. The Plugins tab of Settings shows the loaded version as a number with two decimals: release 0.1.2 appears as 0.12.
 
-Requires the stock `seedingtime` plugin for the Added On half; without it there is no Added On column to fix and only Created On is offered.
+Added On needs the stock `seedingtime` plugin, which adds that column. Without it the menu offers Created On only.
 
 ## Settings
 
-`conf.php`:
+`fixdate/conf.php`:
 
-| Setting                  | Default | Meaning                                                                                                                                                                                                           |
-| ------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `$fixdate_marker`        | `"~"`   | Prefix shown on a reconstructed **Created On** date. Added On is restored to a real value and is never marked. Set to an empty string to show reconstructed dates without a prefix; the tooltip stays either way. |
-| `$fixdate_floor_year`    | `2001`  | Dates earlier than the start of this year are rejected as implausible.                                                                                                                                            |
-| `$fixdate_debug_enabled` | `false` | Writes what the plugin restored to ruTorrent's log through `rtDbg()`. Off unless you are chasing a problem.                                                                                                       |
+- `$fixdate_marker = '~'` prefixes reconstructed Created On dates. With `''` the prefix goes, and the tooltip stays.
+- `$fixdate_floor_year = 2001` rejects dates before that year.
+- `$fixdate_debug_enabled = true` writes diagnostics through `rtDbg()`. Default `false`.
 
 ## Development
 
-`npm install`, then `npm run check` — formatting, lint, `php -l` and both test suites. The plugin itself has no build step and no runtime dependencies; everything outside `fixdate/` exists only to check it.
+`npm install`, then `npm run check`: Prettier, ESLint, `php -l` and both test suites. The plugin has no build step and no runtime dependencies.
 
-## Updating
+## License
 
-ruTorrent caches plugin files against its own version number, which does not change when a plugin is updated. After replacing the `fixdate` folder, reload the web UI with Ctrl+Shift+R, or the browser keeps running the previous version.
-
-Settings → Plugins lists the version that is actually loaded, which is the quickest way to tell whether the reload took. ruTorrent reads a plugin's version as a number and shows it to two decimals, so a release like `0.1.2` appears there as `0.12`.
-
-## Licence
-
-MIT.
+[MIT License](LICENSE)
