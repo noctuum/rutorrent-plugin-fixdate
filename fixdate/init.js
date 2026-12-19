@@ -831,7 +831,7 @@ theWebUI.fixdateAuto = function () {
 				selected: fixdateSelectedHashes().length,
 				missing: hashes.length,
 			}),
-			"theWebUI.fixdateRunPending()"
+			theWebUI.fixdateRunPending
 		);
 		return;
 	}
@@ -852,12 +852,20 @@ theWebUI.fixdateClear = function () {
 				selected: fixdateSelectedHashes().length,
 				restored: hashes.length,
 			}),
-			"theWebUI.fixdateRunPending()"
+			theWebUI.fixdateRunPending
 		);
 		return;
 	}
 	theWebUI.fixdateRunPending();
 };
+
+/* Menu command for a theWebUI method. The click event jQuery passes stays out
+   of the method's arguments. */
+function fixdateCommand(method, arg) {
+	return function () {
+		method.call(theWebUI, arg);
+	};
+}
 
 if (plugin.canChangeMenu()) {
 	plugin.createMenu = theWebUI.createMenu;
@@ -886,12 +894,20 @@ if (plugin.canChangeMenu()) {
 			return;
 		}
 
+		// ruTorrent 5.3.17 and later run a menu command only when it is a
+		// function, and draw an entry that carries a string greyed out.
 		var children = [
-			[theUILang.fixdateAuto, state.auto ? "theWebUI.fixdateAuto()" : null],
-			[theUILang.fixdateAdded, state.added ? "theWebUI.fixdateDialog('added')" : null],
-			[theUILang.fixdateCreated, state.created ? "theWebUI.fixdateDialog('created')" : null],
+			[theUILang.fixdateAuto, state.auto ? fixdateCommand(theWebUI.fixdateAuto) : null],
+			[
+				theUILang.fixdateAdded,
+				state.added ? fixdateCommand(theWebUI.fixdateDialog, "added") : null,
+			],
+			[
+				theUILang.fixdateCreated,
+				state.created ? fixdateCommand(theWebUI.fixdateDialog, "created") : null,
+			],
 			[CMENU_SEP],
-			[theUILang.fixdateClear, state.clear ? "theWebUI.fixdateClear()" : null],
+			[theUILang.fixdateClear, state.clear ? fixdateCommand(theWebUI.fixdateClear) : null],
 		];
 
 		theContextMenu.add([CMENU_CHILD, theUILang.fixdateMenu, children]);
